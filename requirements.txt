@@ -3,3 +3,4 @@ requests
 pandas
 pypdf
 scikit-learn
+numpy<2
