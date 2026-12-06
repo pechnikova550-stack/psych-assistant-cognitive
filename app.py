@@ -4,7 +4,6 @@ import json
 import os
 import pandas as pd
 from multi_agent_core import run_pipeline
-from tools import lookup_glossary
 
 # Настройка страницы
 st.set_page_config(page_title="ИИ-ассистент психолога", page_icon="🧠", layout="wide")
@@ -31,7 +30,7 @@ try:
 except:
     pass
 
-# Выбор модели (если Ollama доступна)
+# Выбор модели
 if ollama_available:
     try:
         tags = requests.get("http://localhost:11434/api/tags").json()
@@ -48,7 +47,7 @@ show_steps = st.sidebar.checkbox("Показывать шаги Ответчик
 use_judge = st.sidebar.checkbox("Вызывать судью", value=True)
 
 if st.sidebar.button("Очистить историю"):
-    st.session_state.messages = [{"role": "system", "content": "Ты — ассистент психолога."}]
+    st.session_state.messages = []
     st.rerun()
 
 # Заголовок и дисклеймер
@@ -70,7 +69,7 @@ if "messages" not in st.session_state:
 tab1, tab2 = st.tabs(["💬 Чат", "📊 Оценка"])
 
 with tab1:
-    # Пустое состояние (приветствие и кнопки-примеры)
+    # Пустое состояние
     if not st.session_state.messages:
         st.write("Привет! Я помогу разобраться в когнитивных искажениях. Задай вопрос или выбери пример:")
         col1, col2, col3, col4 = st.columns(4)
@@ -94,10 +93,15 @@ with tab1:
 
     # Поле ввода
     if prompt := st.chat_input("Ваш вопрос:"):
+        # Если Ollama недоступна (демо-версия)
         if not ollama_available:
-            st.error("Ollama не запущена. Запустите приложение Ollama.")
+            st.session_state.messages.append({"role": "user", "content": prompt})
+            with st.chat_message("user"):
+                st.markdown(prompt)
+            with st.chat_message("assistant"):
+                st.info("Это демо-версия. Полноценный ассистент работает локально, см. README.")
         else:
-            # Добавляем вопрос пользователя
+            # Полная версия (локально)
             st.session_state.messages.append({"role": "user", "content": prompt})
             with st.chat_message("user"):
                 st.markdown(prompt)
@@ -107,7 +111,6 @@ with tab1:
                     try:
                         result = run_pipeline(prompt, selected_model)
                         
-                        # Три колонки
                         col1, col2, col3 = st.columns(3)
                         
                         with col1:
@@ -128,18 +131,15 @@ with tab1:
                             st.markdown("**3. Корректор**")
                             st.write(result["final"])
                             
-                            # Статус
                             if result["changed"]:
                                 st.success("Корректор улучшил ответ")
                             else:
                                 st.info("Критик не нашёл проблем")
                                 
-                            # Оценка судьи
                             if use_judge and "judge" in result:
                                 st.metric("Оценка судьи", f"{result['judge']['score']}/10")
                                 st.caption(result["judge"]["reason"])
                                 
-                        # Сохраняем итоговый ответ в историю
                         st.session_state.messages.append({"role": "assistant", "content": result["final"]})
                         
                     except Exception as e:
