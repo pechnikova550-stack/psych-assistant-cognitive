@@ -1,6 +1,6 @@
 import requests
 import json
-from tools import TOOLS, lookup_glossary, read_notes
+from tools import TOOLS, lookup_glossary, read_notes, search_source
 
 # Базовый URL для Ollama
 URL = "http://localhost:11434/api/chat"
@@ -74,6 +74,8 @@ def answer_agent(question: str, model: str) -> dict:
                 result = lookup_glossary(args.get("term", ""))
             elif func_name == "read_notes":
                 result = read_notes(args.get("topic", ""))
+            elif func_name == "search_source":
+                result = search_source(args.get("query", ""))
             else:
                 result = f"Неизвестная функция: {func_name}"
                 
