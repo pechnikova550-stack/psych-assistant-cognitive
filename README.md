@@ -4,7 +4,7 @@
 Учебно-методическое пособие: Маслов Е.С., Тихонов О.В. «Когнитивные искажения и критическое мышление». — Казань: Казанский университет, 2022. — 28 с. (Открытый доступ).
 
 ## Запуск локально
-```bash
+Для запуска установите зависимости и запустите приложение:
 pip install -r requirements.txt
 streamlit run app.py
 
@@ -17,19 +17,20 @@ streamlit run app.py
 3. Облако: Корректная обработка отсутствия Ollama (показ заглушки).
 
 ## Структура проекта
-```text
-psych-assistant/
-├── data/
-│   ├── source.pdf
-│   ├── source_text.txt
-│   ├── glossary.json
-│   └── notes/
-├── tools.py
-├── test_tools.py
-├── agents.py
-├── multi_agent_core.py
-├── app.py
-├── test_questions.json
-├── requirements.txt
-├── README.md
-└── REPORT.md
+- data/ (папка с source.pdf, source_text.txt, glossary.json и notes/)
+- tools.py
+- test_tools.py
+- agents.py
+- multi_agent_core.py
+- app.py
+- test_questions.json
+- requirements.txt
+- README.md
+- REPORT.md
+
+## Публичная демо-версия
+Ссылка на демо-версию (Streamlit Community Cloud): https://psych-assistantts.streamlit.app
+Важно: Демо-версия показывает только интерфейс. Так как облачный сервер не имеет доступа к локальной Ollama, при попытке задать вопрос появляется сообщение о демо-версии. Полноценная работа всех четырех агентов доступна только при локальном запуске.
+
+## Дисклеймер
+Ассистент не заменяет консультацию специалиста. Ответы носят информационный характер.
